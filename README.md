@@ -37,4 +37,3 @@ docs/src/                 the guide's source files
 
 Edit the files in `docs/src/`, then run `bash docs/build-docs.sh`. This needs Node.js 20 or newer.
 To show numbers from your own training run, first run `.venv/bin/python docs/make_demo_data.py`.
-# mini-llm

@@ -7,3 +7,4 @@ data/tokenizer_cache/
 out/
 docs/node_modules/
 docs/src/tailwind.out.css
+.DS_Store
