@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mini LLM guide</title>
+<meta name="claude:search" content="A friendly guide to building a tiny GPT language model in Python, written in middle school language with examples from school and the grocery store. Readers follow three commands to set up, build and run it, try small demos of tokens, loss and temperature, open pop-ups for more detail, view the full code, and follow reference links. It looks like a yellow grocery store flyer with blue aisle signs.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;700&family=Atkinson+Hyperlegible:wght@400;700&family=Barlow+Condensed:wght@700;800&display=swap">
+<style>
+/*CSS*/
+</style>
+</head>
+<body class="bg-page font-sans text-[17px] leading-relaxed text-ink">
+
+<header class="bg-flyer text-black">
+  <div class="wrap grid items-center gap-x-12 gap-y-6 py-8 sm:py-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+    <div class="min-w-0">
+      <h1 class="text-[2.6rem] sm:text-[3.3rem]">Build your own tiny language model</h1>
+      <p class="mt-3 max-w-[34rem] text-lg">A language model does one job. It reads some words and guesses the next one. In this project you build one in Python, let it study two classic books, and then type to it.</p>
+      <div class="mt-5 flex flex-wrap gap-3">
+        <a class="btn-red" href="#quick-start">Set it up</a>
+        <a class="btn-paper" href="#how-it-works">See how it works</a>
+      </div>
+    </div>
+
+    <div class="min-w-0" aria-label="Checkout demo of a model guessing the next word">
+      <div class="relative overflow-hidden rounded-t-lg bg-sign pt-4">
+        <div id="belt" class="flex h-32 items-end justify-end gap-1.5 overflow-hidden pr-1.5 pl-2"></div>
+        <div class="belt h-5"></div>
+      </div>
+      <div class="receipt mx-auto w-[calc(100%-1.5rem)]">
+        <p class="text-sm" aria-live="polite"><b>So far:</b> <span id="so-far"></span></p>
+        <p class="mt-2 font-bold" id="guess-title">What comes next? The model’s top guesses:</p>
+        <div id="guesses" class="mt-1"></div>
+        <div class="mt-3 flex flex-wrap gap-2">
+          <button class="btn-red" id="scan" type="button">Scan the next word</button>
+          <button class="btn-paper" id="new-story" type="button">New sentence</button>
+          <button class="btn-paper" type="button" data-pop="checkout">What is this?</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<nav aria-label="Sections" class="z-10 border-b-2 border-black bg-black text-white lg:sticky lg:top-0">
+  <div class="wrap flex gap-1 overflow-x-auto py-1 font-bold whitespace-nowrap [&>a]:flex [&>a]:min-h-11 [&>a]:flex-none [&>a]:items-center [&>a]:rounded [&>a]:px-3 [&>a:hover]:bg-white/20">
+    <a href="#quick-start">Quick start</a><a href="#how-it-works">How it works</a><a href="#code">The code</a><a href="#settings">Commands and settings</a><a href="#fix">Fix a problem</a><a href="#limits">What it can’t do</a><a href="#words">Word list</a><a href="#references">References</a>
+  </div>
+</nav>
+
+<main>
+<section id="quick-start" class="wrap py-12">
+  <h2 class="text-4xl sm:text-5xl">Quick start: three commands</h2>
+  <p class="mt-3 max-w-[42rem]">Unzip the project. Then <button class="word" data-pop="terminal">open a terminal in the mini-llm folder</button> and run these in order. You need Python 3.10 or newer, and 3.11 or newer is best. You also need internet for the first two.</p>
+  <div class="mt-5 flex flex-wrap gap-2" role="group" aria-label="Your computer">
+    <button class="btn aria-pressed:bg-ink aria-pressed:text-page" type="button" data-os="unix" aria-pressed="true">Mac or Linux</button>
+    <button class="btn aria-pressed:bg-ink aria-pressed:text-page" type="button" data-os="win" aria-pressed="false">Windows</button>
+  </div>
+  <ol id="start-steps" class="mt-6 grid gap-8 lg:grid-cols-3">
+    <li class="min-w-0">
+      <h3 class="text-2xl">Set up</h3>
+      <div class="cmd mt-2"><code data-unix="bash setup.sh" data-win=".\setup.bat">bash setup.sh</code><button type="button" data-copy>Copy</button></div>
+      <p class="mt-3">Makes a <button class="word" data-pop="venv">private toolbox</button> and installs <button class="word" data-pop="pytorch">PyTorch</button>. You only do this once. It is a big download, so give it a few minutes. A Linux computer with an NVIDIA card needs about 6 GB of free space. Others need much less.</p>
+      <p class="mt-2"><b>At the store:</b> get a cart and grab your bags.</p>
+    </li>
+    <li class="min-w-0">
+      <h3 class="text-2xl">Build</h3>
+      <div class="cmd mt-2"><code data-unix="bash build.sh" data-win=".\build.bat">bash build.sh</code><button type="button" data-copy>Copy</button></div>
+      <p class="mt-3">Downloads the text, turns it into <button class="word" data-pop="token">tokens</button>, and <button class="word" data-pop="training">trains</button> the model. Our test took about 18 minutes on a computer with 2 processor cores and no graphics card. In a hurry? Add the word <b>quick</b> for a one-minute test.</p>
+      <p class="mt-2"><b>At the store:</b> shop, then cook.</p>
+    </li>
+    <li class="min-w-0">
+      <h3 class="text-2xl">Run</h3>
+      <div class="cmd mt-2"><code data-unix="bash run.sh" data-win=".\run.bat">bash run.sh</code><button type="button" data-copy>Copy</button></div>
+      <p class="mt-3">Type the start of a sentence and press Enter. The model keeps it going. Type <b>quit</b> when you are done. Start with something from the books, such as “It is a truth” or “The captain looked at.”</p>
+      <p class="mt-2"><b>At the store:</b> eat what you made.</p>
+    </li>
+  </ol>
+</section>
+
+<section id="how-it-works" class="bg-ice pt-12 pb-4">
+  <div class="wrap">
+    <h2 class="text-4xl sm:text-5xl">How it works, aisle by aisle</h2>
+    <p class="mt-3 max-w-[42rem]">There are six steps, and each one is its own file. They follow the order in Andrew Tang’s reel. Press any <button class="word" data-pop="languageModel">underlined word</button> to see what it means.</p>
+  </div>
+</section>
+
+<article class="flow-root bg-ice pb-12"><div class="wrap">
+  <div class="aisle"><span>1</span><h3>Get the text</h3></div>
+  <div class="mt-6 grid gap-8 lg:grid-cols-2">
+    <div class="min-w-0">
+      <p>A model learns only from what it reads, so first we need <button class="word" data-pop="text">things to read</button>. The reel shows Wikipedia, Project Gutenberg, and Common Crawl. Our program gets two free books from Project Gutenberg and five Wikipedia articles. It also reads a short story about school and groceries that comes with the project.</p>
+      <div class="mt-5 grid gap-4 sm:grid-cols-2">
+        <p class="card-school"><b>At school</b>You have to read the book before you can write the book report.</p>
+        <p class="card-store"><b>At the grocery store</b>You have to fill the cart before you can cook dinner.</p>
+      </div>
+    </div>
+    <div class="min-w-0">
+      <p class="font-bold">What goes in the cart (number of words)</p>
+      <div id="cart" class="mt-2"></div>
+      <p class="mt-3 text-[15px] text-soft">Book counts are from our test run, which used a backup copy of each book. Wikipedia was blocked on our test computer, so its articles are not counted here and did not train the model shown on this page.</p>
+    </div>
+  </div>
+  <div class="mt-6 flex flex-wrap gap-3"><button class="btn" data-pop="text">More about training text</button><button class="btn" data-pop="ownText">Use your own text</button><button class="btn" data-file="code/step1_get_text.py">See the code for step 1</button></div>
+</div></article>
+
+<article class="py-12"><div class="wrap">
+  <div class="aisle"><span>2</span><h3>Turn words into numbers</h3></div>
+  <div class="mt-6 grid gap-8 lg:grid-cols-2">
+    <div class="min-w-0">
+      <p>Computers work with numbers, not words. So we chop the text into small pieces called <button class="word" data-pop="token">tokens</button>, and each token has its own number. We use the list made for GPT-2. It has <button class="word" data-pop="vocabulary">50,257 tokens</button>.</p>
+      <div class="mt-5 grid gap-4 sm:grid-cols-2">
+        <p class="card-school"><b>At school</b>You have a student ID number. The office computer uses the number, not your name.</p>
+        <p class="card-store"><b>At the grocery store</b>Each item has a barcode. The register reads the code, not the picture on the box.</p>
+      </div>
+    </div>
+    <div class="min-w-0">
+      <p class="font-bold">Pick a sentence to see its real tokens</p>
+      <div id="sentence-buttons" class="mt-2 flex flex-wrap gap-2"></div>
+      <div id="sentence-boxes" class="mt-4 flex flex-wrap items-end gap-2"></div>
+      <p id="sentence-note" class="mt-3" aria-live="polite"></p>
+    </div>
+  </div>
+  <div class="mt-6 flex flex-wrap gap-3"><button class="btn" data-pop="token">More about tokens</button><button class="btn" data-pop="vocabulary">More about the vocabulary</button><button class="btn" data-file="code/step2_tokenize.py">See the code for step 2</button></div>
+</div></article>
+
+<article class="bg-ice py-12"><div class="wrap">
+  <div class="aisle"><span>3</span><h3>Make practice questions</h3></div>
+  <div class="mt-6 grid gap-8 lg:grid-cols-2">
+    <div class="min-w-0">
+      <p>Next we cut out small snippets of text and turn them into fill-in-the-blank questions. The <button class="word" data-pop="answerKey">answer key</button> is free, because the real next word is already in the book. The model studies 8 snippets at a time. That group is called a <button class="word" data-pop="batch">batch</button>.</p>
+      <div class="mt-5 grid gap-4 sm:grid-cols-2">
+        <p class="card-school"><b>At school</b>A worksheet says, “The dog chased the ____.” You write in the word that fits.</p>
+        <p class="card-store"><b>At the grocery store</b>Part of your list is smudged: “peanut butter and ____.” You can still guess it.</p>
+      </div>
+    </div>
+    <div class="min-w-0">
+      <p class="font-bold">One sentence makes many questions. Guess, then press the blank.</p>
+      <ul id="blanks" class="mt-2"></ul>
+    </div>
+  </div>
+  <div class="mt-6 flex flex-wrap gap-3"><button class="btn" data-pop="batch">More about batches</button><button class="btn" data-pop="answerKey">More about the answer key</button><button class="btn" data-file="code/step3_batches.py">See the code for step 3</button></div>
+</div></article>
+
+<article class="py-12"><div class="wrap">
+  <div class="aisle"><span>4</span><h3>Build the model</h3></div>
+  <div class="mt-6 grid gap-8 lg:grid-cols-2">
+    <div class="min-w-0">
+      <p>The model is a stack of <button class="word" data-pop="layer">layers</button>. In each layer, every word does two jobs. First it <button class="word" data-pop="attention">looks back at earlier words</button> to see which ones matter. Then it <button class="word" data-pop="feedForward">thinks</button> about what it found. At the end, the model gives every token on the list a score.</p>
+      <div class="mt-5 grid gap-4 sm:grid-cols-2">
+        <p class="card-school"><b>At school</b>The class talks about a story, then everyone writes notes. Do that four times and your notes get really good.</p>
+        <p class="card-store"><b>At the grocery store</b>You check what is already in the cart, think about it, and then decide what to get next.</p>
+      </div>
+      <div class="mt-6 rounded-md border-2 border-line p-4">
+        <p class="font-bold">How many numbers can be tuned?</p>
+        <div class="mt-2 flex flex-wrap gap-4">
+          <label class="grid gap-1">Layers<select id="calc-layers"><option>2</option><option selected>4</option><option>6</option><option>12</option></select></label>
+          <label class="grid gap-1">Numbers for each token<select id="calc-width"><option>64</option><option selected>128</option><option>384</option><option>768</option></select></label>
+        </div>
+        <p class="mt-3" aria-live="polite"><span id="calc-total" class="font-sign text-4xl font-extrabold"></span> <span id="calc-note"></span></p>
+      </div>
+    </div>
+    <div class="min-w-0">
+      <p class="font-bold">What happens to a word inside the model. Press any part.</p>
+      <div id="stack" class="mt-3"></div>
+    </div>
+  </div>
+  <div class="mt-6 flex flex-wrap gap-3"><button class="btn" data-pop="attention">More about attention</button><button class="btn" data-pop="causal">Why no peeking?</button><button class="btn" data-pop="parameters">More about parameters</button><button class="btn" data-file="code/step4_model.py">See the code for step 4</button></div>
+</div></article>
+
+<article class="bg-ice py-12"><div class="wrap">
+  <div class="aisle"><span>5</span><h3>Train it</h3></div>
+  <div class="mt-6 grid gap-8 lg:grid-cols-2">
+    <div class="min-w-0">
+      <p>At first the model knows nothing, so its guesses are random. It guesses, checks the answer key, and gets a score called <button class="word" data-pop="loss">loss</button>. Then it <button class="word" data-pop="backprop">works backward</button> to find which numbers caused the mistake and <button class="word" data-pop="optimizer">nudges</button> each one a tiny bit. Then it does that 1,999 more times.</p>
+      <div class="mt-5 grid gap-4 sm:grid-cols-2">
+        <p class="card-school"><b>At school</b>Take a practice quiz, check it, fix your mistakes, and take another one.</p>
+        <p class="card-store"><b>At the grocery store</b>Guess your total before you pay. Each trip, your guess gets closer.</p>
+      </div>
+    </div>
+    <div class="min-w-0">
+      <label class="font-bold" for="sure">How sure was the model about the right answer?</label>
+      <input type="range" id="sure" min="0" max="100" value="60">
+      <p aria-live="polite">It gave the right word a <b id="sure-chance"></b> chance. Loss: <span id="sure-loss" class="font-sign text-4xl font-extrabold"></span></p>
+      <p class="mt-1" id="sure-note"></p>
+    </div>
+  </div>
+
+  <div class="mt-10 rounded-md bg-panel p-4 sm:p-6">
+    <h4 class="font-sign text-3xl font-extrabold">Quiz loss fell from 10.8 to 5.1</h4>
+    <p class="mt-1">This is the real report card from our test run of the small model. Lower is better.</p>
+    <div class="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-[15px]"><span><i class="mr-2 inline-block h-1 w-6 bg-study align-middle"></i>Study loss (text it practiced on)</span><span><i class="mr-2 inline-block h-1 w-6 bg-quiz align-middle"></i>Quiz loss (text it never saw)</span></div>
+    <div class="relative mt-2"><svg id="loss-chart" class="block h-72 w-full" role="img" aria-label="Line chart. Loss starts near 10.8 and falls quickly, then slowly, over 2,000 practice rounds."></svg><div id="loss-tip" class="pointer-events-none absolute hidden rounded bg-black px-3 py-2 text-sm text-white"></div></div>
+    <details class="mt-2 border-b-0"><summary>Show the quiz scores as a table</summary><div class="overflow-x-auto"><table class="w-full max-w-md text-left"><thead><tr><th class="py-1">Practice round</th><th>Quiz loss</th></tr></thead><tbody id="loss-table"></tbody></table></div></details>
+  </div>
+  <div class="mt-6 flex flex-wrap gap-3"><button class="btn" data-pop="loss">More about loss</button><button class="btn" data-pop="backprop">More about backpropagation</button><button class="btn" data-pop="overfit">Learning or memorizing?</button><button class="btn" data-pop="gpu">Do I need a graphics card?</button><button class="btn" data-file="code/step5_train.py">See the code for step 5</button></div>
+</div></article>
+
+<article class="py-12"><div class="wrap">
+  <div class="aisle"><span>6</span><h3>Let it write</h3></div>
+  <div class="mt-6 grid gap-8 lg:grid-cols-2">
+    <div class="min-w-0">
+      <p>Now the model can write. It guesses one token, sticks it on the end, and guesses again. It does not always take its top guess. It spins a wheel, and better guesses get bigger slices. A dial called <button class="word" data-pop="temperature">temperature</button> sets how bold it is.</p>
+      <div class="mt-5 grid gap-4 sm:grid-cols-2">
+        <p class="card-school"><b>At school</b>The class writes a story together. Each student adds one word that fits.</p>
+        <p class="card-store"><b>At the grocery store</b>You have bread and cheese, so the next thing might be tomato soup.</p>
+      </div>
+      <p class="mt-6 font-bold">What the quick size wrote after 60 rounds</p>
+      <blockquote class="mt-2 rounded-md border-2 border-line p-4">It is a truth it--., to by’s the not but, I. but in as of with but in from that his man</blockquote>
+      <p class="mt-5 font-bold">What the small size wrote after 2,000 rounds</p>
+      <blockquote class="mt-2 rounded-md border-2 border-line p-4">The captain looked at the other, who had been in the last voyage of its own time. He took a good-humor of her heart of our own; by the two, and was over the matter of the room</blockquote>
+      <p class="mt-2 text-[15px] text-soft">It learned how sentences sound, but not what they mean. That is normal for a model this small.</p>
+    </div>
+    <div class="min-w-0">
+      <p class="font-bold">Turn the dial. “<span id="spin-prompt"></span> ____”</p>
+      <label class="mt-2 block" for="heat">Temperature: <b id="heat-value"></b></label>
+      <input type="range" id="heat" min="0.2" max="2" step="0.1" value="0.8">
+      <div id="heat-bars" class="mt-1"></div>
+      <p id="heat-note" class="mt-3" aria-live="polite"></p>
+      <p class="mt-1 text-[15px] text-soft">Real scores from our trained model. To keep it simple, this demo picks from the top 8 guesses only. The program uses the top 40.</p>
+    </div>
+  </div>
+  <div class="mt-6 flex flex-wrap gap-3"><button class="btn" data-pop="temperature">More about temperature</button><button class="btn" data-pop="topk">More about top-k</button><button class="btn" data-pop="seed">Get the same story twice</button><button class="btn" data-file="code/step6_generate.py">See the code for step 6</button></div>
+</div></article>
+
+<section id="code" class="bg-ice py-12"><div class="wrap">
+  <h2 class="text-4xl sm:text-5xl">All the code</h2>
+  <p class="mt-3 max-w-[42rem]">Press a file to read it here. You can copy it too. These are the same files that are in the project.</p>
+  <div id="files" class="mt-6 grid gap-x-10 gap-y-8 lg:grid-cols-2"></div>
+  <h3 class="mt-10 text-3xl">The heart of it is only a few lines</h3>
+  <p class="mt-2 max-w-[42rem]">This is the practice loop from step 5, cut down to the main idea. The reel shows lines just like these.</p>
+  <pre class="mt-3" id="heart"></pre>
+</div></section>
+
+<section id="settings" class="py-12"><div class="wrap">
+  <h2 class="text-4xl sm:text-5xl">Commands and settings</h2>
+  <h3 class="mt-6 text-3xl">Three sizes</h3>
+  <div class="mt-3 overflow-x-auto"><table class="w-full max-w-[46rem] text-left text-[15px] sm:text-[17px] [&_td:first-child]:w-[38%] [&_td]:border-t [&_td]:border-line [&_td]:py-2 [&_td]:pr-3 [&_th]:py-2 [&_th]:pr-3">
+    <thead><tr><th></th><th>quick</th><th>small</th><th>reel</th></tr></thead>
+    <tbody>
+      <tr><td>Good for</td><td>A fast test</td><td>A laptop</td><td>A strong graphics card</td></tr>
+      <tr><td><button class="word" data-pop="layer">Layers</button></td><td>2</td><td>4</td><td>12</td></tr>
+      <tr><td><button class="word" data-pop="heads">Attention heads</button></td><td>2</td><td>4</td><td>12</td></tr>
+      <tr><td><button class="word" data-pop="embedding">Numbers for each token</button></td><td>64</td><td>128</td><td>768</td></tr>
+      <tr><td>Tokens it can look back at</td><td>64</td><td>128</td><td>128</td></tr>
+      <tr><td><button class="word" data-pop="parameters">Parameters</button></td><td>3.3 million</td><td>7.2 million</td><td>124 million</td></tr>
+      <tr><td>Practice rounds</td><td>60</td><td>2,000</td><td>3,000</td></tr>
+    </tbody></table></div>
+  <div class="mt-10 grid gap-10 lg:grid-cols-2">
+    <div class="min-w-0"><h3 class="text-3xl">Build options</h3><div id="build-options" class="mt-2"></div></div>
+    <div class="min-w-0"><h3 class="text-3xl">Run options</h3><div id="run-options" class="mt-2"></div></div>
+  </div>
+  <p class="mt-6 max-w-[42rem]">To change the model itself, open <button class="word" data-file="code/config.py">code/config.py</button>, change a number, and build again. One rule: the numbers for each token must divide evenly by the number of heads. 128 ÷ 4 = 32 works. 128 ÷ 5 does not.</p>
+</div></section>
+
+<section id="fix" class="bg-ice py-12"><div class="wrap">
+  <h2 class="text-4xl sm:text-5xl">Fix a problem</h2>
+  <div class="mt-4 max-w-[52rem] [&_details]:border-soft/40">
+    <details><summary>“The toolbox is missing”</summary><p>You skipped setup, or you are in a different folder. Run the setup script first. If you already did, check that your terminal is open inside the mini-llm folder.</p></details>
+    <details><summary>“I need Python 3.10 or newer”</summary><p>Get the newest version from <a class="word" href="https://www.python.org/downloads/">python.org/downloads</a>. On Windows, check the box that adds Python to PATH. Then close the terminal, open a new one, and run setup again.</p></details>
+    <details><summary>Setup can’t download the tokenizer</summary><p>Setup needs to get a word list from the internet once. A school or work filter may block it. Try your home internet or ask whoever runs the network. After it works one time, the list is saved in the project.</p></details>
+    <details><summary>A book or an article did not download</summary><p>The build keeps going without it. If Project Gutenberg is blocked, the program tries a backup copy. You can also save any .txt file into the folder data/raw and build again.</p></details>
+    <details><summary>Training is very slow</summary><p>Close other programs and plug in your laptop. Or train for fewer rounds: add <code class="font-mono">small --steps 500</code> after the build command. The writing will be worse, but it finishes four times sooner.</p></details>
+    <details><summary>“Out of memory”</summary><p>The model is too big for the computer. Use the small size. If you changed the settings, make batch_size or n_embd smaller in code/config.py.</p></details>
+    <details><summary>The writing makes no sense</summary><p>Some of that is normal for a model this small. If it is total word soup, you may have used the quick size. Run the normal build. You can also try a lower temperature, such as 0.6, and start with words that fit the books.</p></details>
+    <details><summary>Windows says it can’t find the script</summary><p>Type the dot and the slash: <code class="font-mono">.\setup.bat</code>. They tell Windows to look in this folder.</p></details>
+    <details><summary>How do I run the tests?</summary><p>Mac or Linux: <code class="font-mono">.venv/bin/python code/test_llm.py</code><br>Windows: <code class="font-mono">.venv\Scripts\python code\test_llm.py</code><br>You should see eight lines that start with “ok.”</p></details>
+  </div>
+</div></section>
+
+<section id="limits" class="py-12"><div class="wrap">
+  <h2 class="text-4xl sm:text-5xl">What this model can’t do</h2>
+  <div class="mt-5 grid gap-x-10 gap-y-6 md:grid-cols-2">
+    <p><b>It does not know facts.</b> It knows which words tend to follow other words. It can write something false that sounds fine. Don’t use it for homework answers.</p>
+    <p><b>It does not chat.</b> It carries on your sentence. To answer questions, a model needs more training, called <button class="word" data-pop="sft">SFT</button> and then <button class="word" data-pop="rlhf">RLHF</button>. The reel says Part 2 covers those.</p>
+    <p><b>It sounds old.</b> Most of what it read was written in the 1800s. Some old books also have ideas and words that are unkind or unfair, and a model can repeat them.</p>
+    <p><b>It is small.</b> It read about 450,000 tokens. Large models read trillions of tokens, and they are thousands of times bigger. The basic recipe is the same.</p>
+  </div>
+  <div class="mt-6 flex flex-wrap gap-3"><button class="btn" data-pop="sft">What is SFT?</button><button class="btn" data-pop="rlhf">What is RLHF?</button><button class="btn" data-pop="ownText">Train it on different text</button></div>
+</div></section>
+
+<section id="words" class="bg-flyer py-12 text-black"><div class="wrap">
+  <h2 class="text-4xl sm:text-5xl">Word list</h2>
+  <p class="mt-3">Press a word for its meaning and two examples.</p>
+  <div id="word-list" class="mt-5 flex flex-wrap gap-2"></div>
+</div></section>
+
+<section id="references" class="py-12"><div class="wrap">
+  <h2 class="text-4xl sm:text-5xl">References</h2>
+  <div id="refs" class="mt-6 grid gap-x-10 gap-y-8 md:grid-cols-2"></div>
+  <h3 class="mt-10 text-3xl">What came from the reel</h3>
+  <p class="mt-2 max-w-[46rem]">This project is based on “How to build an LLM in 30 seconds” by Andrew Tang. It was made from parts of the video, watched without sound: the text sources, the GPT-2 tokens, the 8 by 128 batches, the 12-layer GPT, the loss and training loop, and the sample writing at the end. The code here is our own. Parts the video moves past quickly, such as what is inside each layer, follow the standard GPT-2 design.</p>
+</div></section>
+</main>
+
+<footer class="bg-black py-8 text-white"><div class="wrap flex flex-wrap items-center justify-between gap-4">
+  <p>Mini LLM guide. Built with HTML, Tailwind CSS, and JavaScript.</p>
+  <a class="inline-flex min-h-11 items-center font-bold underline" href="#quick-start">Back to quick start</a>
+</div></footer>
+
+<dialog id="pop" aria-labelledby="pop-title">
+  <div class="sticky top-0 flex items-center justify-between gap-4 bg-flyer px-5 py-3 text-black">
+    <h2 id="pop-title" class="text-2xl sm:text-3xl [overflow-wrap:anywhere]"></h2>
+    <button type="button" class="btn-paper flex-none" data-close>Close</button>
+  </div>
+  <div id="pop-body" class="px-5 pt-4 pb-6"></div>
+</dialog>
+
+<script>
+/*DATA*/
+/*POPUPS*/
+</script>
+<script>
+/*APP*/
+</script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+@import "tailwindcss" source(none);
+@source "./page.html";
+@source "./app.js";
+
+/* The page follows the reader's light or dark setting. data-theme can force one. */
+@custom-variant dark {
+  &:where([data-theme="dark"] *) { @slot; }
+  @media (prefers-color-scheme: dark) { &:where(:root:not([data-theme="light"]) *) { @slot; } }
+}
+
+:root {
+  color-scheme: light;
+  --page: #ffffff; --ink: #1a1423; --soft: #55495f; --panel: #ffffff; --line: #cfc8d6;
+  --ice: #d6edf8; --link: #0b4f7a; --study: #0b6fa8; --quiz: #d7261e; --code: #f4f1f7;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #16121d; --ink: #f5f1f8; --soft: #bdb2c8; --panel: #231d2d; --line: #4a4056;
+    --ice: #10293a; --link: #8fd0f5; --study: #2e93cf; --quiz: #e8553f; --code: #1d1926;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #16121d; --ink: #f5f1f8; --soft: #bdb2c8; --panel: #231d2d; --line: #4a4056;
+  --ice: #10293a; --link: #8fd0f5; --study: #2e93cf; --quiz: #e8553f; --code: #1d1926;
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-panel: var(--panel);
+  --color-line: var(--line);
+  --color-ice: var(--ice);
+  --color-link: var(--link);
+  --color-study: var(--study);
+  --color-quiz: var(--quiz);
+  --color-code: var(--code);
+}
+/* These stay the same day and night, like real signs and paper. */
+@theme {
+  --color-flyer: #ffd400;
+  --color-black: #1a1423;
+  --color-tomato: #c9211a;
+  --color-sign: #0b4f7a;
+  --font-sign: "Barlow Condensed", "Arial Narrow", Impact, sans-serif;
+  --font-sans: "Atkinson Hyperlegible", Verdana, system-ui, sans-serif;
+  --font-mono: "Atkinson Hyperlegible Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; scroll-padding-top: 4.5rem; }
+  body { overflow-x: clip; }
+  h1, h2, h3 { font-family: var(--font-sign); font-weight: 800; line-height: 1.05; text-wrap: balance; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--study); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+}
+
+@layer components {
+  .wrap { @apply mx-auto w-full max-w-[1180px] px-4 sm:px-8; }
+  .btn { @apply inline-flex min-h-11 items-center justify-center rounded-md border-2 border-ink px-4 py-2 text-left font-bold text-ink; }
+  .btn:hover { @apply bg-ink text-page; }
+  .btn-red { @apply inline-flex min-h-11 items-center justify-center rounded-md border-2 border-tomato bg-tomato px-5 py-2 font-bold text-white; }
+  .btn-red:hover { @apply border-black bg-black; }
+  .btn-paper { @apply inline-flex min-h-11 items-center justify-center rounded-md border-2 border-black px-4 py-2 font-bold text-black; }
+  .btn-paper:hover { @apply bg-black text-white; }
+  /* A word you can press to learn what it means. */
+  .word { @apply text-left font-bold text-link underline decoration-dotted decoration-2 underline-offset-4; }
+  .word:hover { text-decoration-style: solid; }
+
+  /* Index card for school examples. */
+  .card-school { @apply rounded-sm text-black shadow-md; padding: 0 1rem 1rem;
+    background: linear-gradient(#e5484d, #e5484d) 0 2.55rem / 100% 2px no-repeat,
+      repeating-linear-gradient(#fff 0 1.7rem, #b9dcef 1.7rem calc(1.7rem + 1px)) 0 2.6rem / 100% calc(100% - 2.6rem) no-repeat, #fff;
+    line-height: calc(1.7rem + 1px); }
+  .card-school > b { @apply block font-sign text-xl; line-height: 2.6rem; }
+  /* Shelf price tag for grocery examples. */
+  .card-store { @apply rounded-sm bg-flyer text-black shadow-md; padding: 0 1rem 1rem; line-height: calc(1.7rem + 1px); }
+  .card-store > b { @apply -mx-4 mb-1 block rounded-t-sm bg-tomato px-4 font-sign text-xl text-white; line-height: 2.5rem; }
+
+  /* Hanging aisle sign for each step. */
+  .aisle { @apply relative mt-6 flex w-fit max-w-full items-center gap-4 rounded-md bg-sign py-3 pr-6 pl-3 text-white shadow-md; }
+  .aisle::before, .aisle::after { content: ""; position: absolute; top: -1.5rem; height: 1.5rem; width: 3px; background: var(--soft); }
+  .aisle::before { left: 2rem; } .aisle::after { right: 2rem; }
+  .aisle span { @apply grid size-12 flex-none place-items-center rounded-full bg-flyer font-sign text-3xl font-extrabold text-black; }
+  .aisle h3 { @apply text-3xl sm:text-4xl; }
+
+  /* A token drawn as a grocery box. The bars are the token's number written in 1s and 0s. */
+  .box { @apply flex flex-none flex-col items-center justify-between rounded-sm px-2 pt-2 pb-1 text-center text-black; min-width: 4.2rem; border: 2px solid #1a1423; }
+  .box strong { @apply block text-base leading-tight whitespace-pre; }
+  .box strong.punct { @apply text-4xl leading-none; margin-top: -.5rem; }
+  .box small { @apply font-mono text-[13px]; }
+  .bars { @apply mt-2 flex h-5 w-full items-stretch justify-center gap-px bg-white px-1 py-0.5; }
+  .bars i { background: #1a1423; }
+  .belt { background: repeating-linear-gradient(90deg, #2c2338 0 22px, #3a2f49 22px 24px); }
+  .receipt { color: #1a1423; background: #fff; padding: 1rem 1rem 1.75rem;
+    --z: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%;
+    -webkit-mask: var(--z); mask: var(--z); }
+  @keyframes ride { from { transform: translateX(60px); opacity: 0; } }
+  .ride { animation: ride .35s ease-out; }
+
+  pre { @apply overflow-x-auto rounded-md bg-code p-4 font-mono text-[14px] leading-relaxed text-ink; tab-size: 2; }
+  pre .note { @apply text-link; }
+  .cmd { @apply flex items-stretch overflow-hidden rounded-md bg-black text-white; }
+  .cmd code { @apply flex-1 px-4 py-3 font-mono text-[15px] whitespace-pre-wrap; }
+  .cmd button { @apply min-h-11 flex-none bg-white/15 px-4 font-bold; }
+  .cmd button:hover { @apply bg-white/30; }
+
+  input[type="range"] { @apply h-11 w-full; accent-color: var(--quiz); }
+  select { @apply min-h-11 rounded-md border-2 border-ink bg-panel px-3 text-base text-ink; }
+  details { @apply border-b border-line; }
+  summary { @apply flex min-h-12 cursor-pointer items-center justify-between gap-4 py-3 font-bold; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; @apply flex-none font-sign text-3xl leading-none text-link; }
+  details[open] > summary::after { content: "–"; }
+  details > :not(summary) { @apply pb-4; }
+
+  dialog { @apply m-auto w-[min(44rem,100%)] max-w-none rounded-lg border-0 bg-page p-0 text-ink; max-height: min(88dvh, 52rem); }
+  dialog::backdrop { background: rgb(26 20 35 / .6); }
+  @media (max-width: 640px) { dialog { margin-bottom: 0; border-radius: 1rem 1rem 0 0; } }
+}
